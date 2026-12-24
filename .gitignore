@@ -1,0 +1,14 @@
+# models, video and results from live cameras (never committed)
+/data/
+/models/
+/runs/
+*.mp4
+*.ts
+*.safetensors
+*.onnx
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.log
+.env
