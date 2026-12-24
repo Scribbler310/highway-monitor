@@ -5,20 +5,11 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-import av
 import numpy as np
 
 from highway.cameras import fetch, write_geojson
 from highway.detect import Detector
-
-
-def grab(cam):
-    try:
-        with av.open(cam.stream, timeout=8) as c:
-            return cam, next(c.decode(video=0)).to_ndarray(format="rgb24")
-    except Exception:
-        return cam, None
-
+from highway.pick import grab
 
 n = int(sys.argv[1]) if len(sys.argv) > 1 else 60
 cams = fetch()

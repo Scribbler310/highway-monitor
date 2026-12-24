@@ -1,23 +1,22 @@
 # Highway monitor: plan
 
-Status: phase 1 built 2026-12-23, awaiting a daylight check.
+Status: steps 1 and 2 built 2026-12-23, awaiting a daylight check. Simplified the same day.
 
 ## What it does
 
-Reads several live highway cameras at once. For each one it detects and tracks every vehicle, estimates its speed, and turns that into live traffic information and alerts on a dashboard.
+Shows what kind of traffic passes each camera, and when: cars, trucks, buses and motorcycles, by direction and hour, on a map. It needs no human setup or review once started.
 
-| Feature | How |
+| Step | Automatic behaviour |
 |---|---|
-| Multi-object detection | Cars, trucks, buses, motorcycles, plus people and animals on the road, from a ready-made model |
-| Tracking | Each vehicle keeps one ID while it is in view |
-| Counts | By type, direction and lane, when a track crosses a line |
-| Speed | Track position mapped to metres on the road, over the video's own timestamps |
-| Stopped vehicle alert | A track that stays still in a lane or shoulder |
-| Slowdown alert | Average speed falls well below normal for that camera |
-| Wrong-way alert | A track moving against its lane's direction |
-| Person on road alert | A person inside the road area |
+| Choose cameras | Tests the feed; keeps ones that work, are sharp, fast enough and busy, at least 15 km apart |
+| Find the road | Learns it from where vehicles keep moving; signs and parked cars are ignored |
+| Place the counting line | Where most vehicles cross and look largest, away from the picture's edges |
+| Camera drops | Reconnects, waiting longer each time |
+| Camera is turned | Notices the new view and learns again |
+| Not enough evidence | Reports "not sure" instead of a count |
+| Check accuracy | Compares with nearby Caltrans road sensors (PeMS, free account) |
 
-No number plates, no faces, no identification. Frames are processed in memory; only counts, speeds and alerts are stored.
+No number plates, no faces, no identification. Frames are processed in memory; only totals are stored.
 
 ## Video source
 
@@ -35,39 +34,25 @@ Use a few cameras at a time. The conditions of use call site information general
 - Target: under 1 second from a frame reaching us to its result on the dashboard. The camera feed's own delay is reported separately.
 - When the GPU falls behind, old frames are dropped rather than queued.
 
-## Speed
+## Speed (last, approximate)
 
-1. Pick four points on the road with known spacing (lane widths, dashed lane markings) to map pixels to metres.
-2. Take the track's ground position over about a second, smooth it, divide distance by time.
-3. Report a speed only when the track is long enough and inside the calibrated area.
-
-Checks:
-- User-recorded video of a car passing at a known speed.
-- Average speed by camera against the nearest Caltrans road sensor (PeMS, free account, 5-minute averages).
-
-Limits: highway cameras can be turned, which breaks the calibration. Detect a changed view and stop reporting speed until it is recalibrated. Speeds are estimates for traffic flow, not enforcement.
+Estimate the scale from the typical width of a car at each height in the picture, then distance over the video's own time. Shown as an estimate, or as normal, slow or stopped. Checked against road sensors.
 
 ## Services
 
-| Service | Job | Local (Docker) | On AWS |
-|---|---|---|---|
-| Reader and detector | Decode, detect, track, speed | Python, PyAV, PyTorch, OpenCV; AMD GPU | ECS on GPU instances |
-| Queue | Vehicle and camera events | ElasticMQ (SQS API) | SQS |
-| Worker | Totals, averages, alerts | Python, Redis | ECS Fargate, ElastiCache |
-| Database | Counts, speeds, alerts | PostgreSQL | RDS |
-| API | History and live updates | FastAPI, WebSockets | ECS Fargate, load balancer |
-| Dashboard | Map, live boxes and speeds, alerts | React | S3, CloudFront |
-| Monitoring | Frames/s, delay, dropped frames | Prometheus, Grafana | Managed Prometheus and Grafana |
+Four containers: detector, PostgreSQL, API (FastAPI) and dashboard (React). On AWS: ECS with a GPU instance, RDS, ECS Fargate, and S3 with CloudFront. Cost here is $0; Terraform is checked with mock-provider tests, with no account. Describe it as "AWS-ready", never "deployed on AWS".
 
-Cost is $0. Terraform for the AWS column is checked with `terraform validate` and mock-provider tests, with no account. Describe it as "AWS-ready", never "deployed on AWS".
+## Steps
 
-## Phases (stop for review after each)
+1. One camera: detect, track, count. **Built 2026-12-23**
+2. Self-setup and several cameras at once. **Built 2026-12-23, tested at night only**
+3. Daylight check, then hourly totals in PostgreSQL.
+4. Map dashboard.
+5. Approximate speed, then release: Docker, CI, Terraform tests, README, demo.
 
-1. **One camera.** Detect, track, count and draw boxes on one live daytime stream. Measure GPU speed natively and in Docker, and choose one.
-2. **Speed.** Calibration, speed per vehicle, the two checks above, changed-view detection.
-3. **Many cameras.** Queue, worker, database, alerts, reconnecting, dropped frames. Find how many cameras one GPU can handle.
-4. **Dashboard.** Map, live view, speeds, alerts, history.
-5. **Release.** CI, Terraform tests, AWS cost estimate, README, demo, website card.
+## Later idea: traffic disruption (from the pothole question)
+
+Flag places where vehicles repeatedly slow down or swerve, then look for a reason in Caltrans' live lane-closure feed. Unexplained spots are worth inspecting. The cameras are too far away to see a pothole or its type; that would need close-up video.
 
 ## Risks
 

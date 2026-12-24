@@ -38,7 +38,7 @@ def test_vehicle_is_counted_once_with_its_usual_class():
 def test_opposite_direction_and_outside_the_line():
     c = LineCounter((0, 100), (200, 100))
     c.update(1, 50, 120, "bus")
-    assert c.update(1, 50, 90, "bus") == "away"
+    assert c.update(1, 50, 90, "bus") == ("bus", "away")
     c.update(2, 500, 90, "car")
     assert c.update(2, 500, 120, "car") is None
 

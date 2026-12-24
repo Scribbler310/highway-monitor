@@ -102,8 +102,7 @@ res = {
     "size": f"{w}x{h}",
     "frames": n,
     "video_seconds": round(times[-1] - times[0], 1),
-    
-       "video_fps": round(reader.read / max(times[-1] - times[0], 0.1), 1),
+    "video_fps": round(reader.read / max(times[-1] - times[0], 0.1), 1),
     "dropped": reader.dropped,
     "detect_ms_p50_p95": [q(infer, 50), q(infer, 95)],
     "frame_to_result_ms_p50_p95": [q(delay, 50), q(delay, 95)],

@@ -8,5 +8,8 @@
 | T4 | 1920x1080 camera stayed 0.5 s behind | Frame-to-result time was 496 ms against 23 ms on 1280x720 | The reader dropped just enough to stay at the lag limit, and drawing the clip took time | Drop until fully caught up; `--no-clip` measures processing alone |
 | T5 | Road sign tracked as a bus | Looking at saved frames | Night glare on a large sign | `--road` area; objects outside are ignored |
 | T6 | 16 of 60 sampled cameras gave no video | Camera survey | Listed as in service, but the stream is missing or slow | Skipped; reconnecting comes in phase 3 |
+| T7 | Choosing cameras took over a minute and the run hit its time limit | Timed each stage | Dead cameras were retried until an 8 s timeout; working ones answer in 2.4 s | Check the address first and wait 5 s at most; the choice is saved for later runs |
+| T8 | Counting line at the very bottom of one picture | Looking at result pictures | The search went to 95% of the height, where vehicles are half out of view | Search only 15% to 85% |
+| T9 | One chosen camera processed 3.7 frames/s | Run report | Its video looked too slow to track; not measured further | Cameras under 9 frames/s are no longer chosen |
 
-Open: some dark vehicles are missed at night, and one vehicle was counted "toward" on a one-way road.
+Open: oncoming traffic is undercounted at night because of headlight glare. The San Francisco camera delivered video for only part of the test. One object was counted as a person on SR-4, probably wrongly. Some dark vehicles are missed at night, and one vehicle was counted "toward" on a one-way road.
