@@ -1,8 +1,10 @@
 # highway-monitor
 
-Reads live California highway cameras and detects, tracks and counts vehicles in real time.
+Reads live California highway cameras and detects, tracks and counts vehicles in real time. A map dashboard shows the cameras and replays a week of statewide road sensor data, flagging sudden traffic drops.
 
-**Status:** counts on five cameras at once with no manual setup. Tested at night on 2026-12-23; count accuracy has not been checked yet. Next: a daylight check, then hourly totals. See [docs/PLAN.md](docs/PLAN.md).
+**Stack:** PyTorch (ROCm), D-FINE, ByteTrack, FastAPI, WebSockets, PostgreSQL, React, TypeScript, Leaflet, nginx, Docker Compose.
+
+**Status:** counts on five cameras at once with no manual setup. Tested at night on 2026-12-23; count accuracy has not been checked yet. Hourly totals, the dashboard and the replay are built and run locally. Next: a daylight accuracy check, then approximate speed. See [docs/PLAN.md](docs/PLAN.md).
 
 ## What works
 
@@ -12,6 +14,15 @@ Reads live California highway cameras and detects, tracks and counts vehicles in
 - **Counting:** each vehicle once, by type and direction, with an optional road area to ignore signs and parked cars.
 - **Self-setup:** picks its own cameras, learns each road in about 30 seconds, places the counting line, reconnects, and relearns if a camera is turned. Reconnecting and turned cameras are covered by tests, not yet seen live.
 - **Five cameras together:** results 27 to 31 ms after a frame is due (p50), at 5.9 to 9.8 processed frames/s each.
+- **Dashboard:** live picture, status and hourly totals for each camera. Hours watched for under 30 minutes are marked instead of being scaled up.
+- **Replay:** 8,600 road sensors, 14 to 20 October 2019, from real time to 50 minutes per second. The screen always says it is a replay and shows the original date.
+- **Traffic drops:** neighbouring sensors on the same road below half of usual for 15 minutes. When over 30% of a district drops at once, the app reports faulty data instead of closures.
+
+### Checked against a real event
+
+On 15 October 2019 a fuel tank fire closed I-80 near Crockett in both directions. [News reports](https://www.kqed.org/news/11780224/shelter-in-place-order-issued-for-rodeo-crockett-following-fire-at-nustar-energy-facility) give a closure from before 3 PM to between 9:30 and 9:45 PM. The replay flags both directions from 3:00 and 3:05 PM until 10:50 and 10:10 PM, the widest drops of that week. It ends later because an alert closes only when its last sensor is back above half of usual.
+
+This is one event. How many of the week's other 426 drops match a real cause has not been checked.
 
 | Measured live, night, no drawing | 1280x720, 25 frames/s | 1920x1080, 30 frames/s |
 |---|---|---|
@@ -22,6 +33,18 @@ The detector alone reaches 279 frames/s in batches of 8. Not included: the camer
 
 ## Run
 
+The dashboard, API and database run in Docker; the detector runs on Windows to use the AMD GPU.
+
+```bash
+bash scripts/make-env.sh                              # once: random database password in .env
+PYTHONPATH=src python scripts/cut_week.py 2019-10-14  # once: needs the LargeST 2019 file in data/largest
+docker compose up -d --build                          # http://localhost:8090
+set -a; . ./.env; set +a
+PYTHONPATH=src .venv/Scripts/python scripts/monitor.py   # live cameras, until stopped
+```
+
+Other tools:
+
 ```bash
 export PYTHONPATH=src
 .venv/Scripts/python scripts/survey.py 60                        # which cameras work and how large vehicles look
@@ -31,4 +54,4 @@ export PYTHONPATH=src
 .venv/Scripts/python -m pytest -q
 ```
 
-Video source: Caltrans CCTV feed. Model: [D-FINE small](https://huggingface.co/ustc-community/dfine-small-coco), Apache 2.0.
+Video source: Caltrans CCTV feed. Sensor counts: Caltrans PeMS, prepared by [LargeST](https://github.com/liuxu77/LargeST) (CC BY-NC 4.0, non-commercial; not included here). Map: OpenStreetMap contributors. Model: [D-FINE small](https://huggingface.co/ustc-community/dfine-small-coco), Apache 2.0.

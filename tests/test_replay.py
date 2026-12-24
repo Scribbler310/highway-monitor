@@ -15,6 +15,7 @@ def week(n=5, ticks=30):
         datetime(2019, 10, 14),
         np.full((ticks, n), 200, np.uint16),
         np.full((ticks, n), 200, np.uint16),
+        np.full(n, "4"),
     )
 
 
@@ -58,9 +59,37 @@ def test_missing_values_are_marked_not_zero():
     assert w.percent(3).tolist() == [255, 100, 100, 100, 100]
 
 
-def test_jumping_in_gives_the_same_open_alerts():
-    w = week()
-    w.flow[10:25, 0:3] = 60
-    d = DropDetector(w)
-    d.jump(18)
-    assert [a.sensors for a in d.open.values()] == [[0, 1, 2]] and w.tick_of(w.when(18)) == 18
+def test_a_whole_district_dropping_is_a_data_failure_not_closures():
+    n, flow = 100, np.full((30, 100), 200, np.uint16)
+    lat = 34 + np.arange(n) * 0.01
+    w = Week(
+        np.arange(n),
+        lat,
+        np.full(n, -118.0),
+        np.full(n, "I5-N"),
+        datetime(2019, 10, 14),
+        flow,
+        flow.copy(),
+        np.repeat(["4", "7"], 50),
+    )
+    w.flow[10:20, :10] = 36  # district 4 freezes, partly at zero
+    w.flow[10:20, 10:40] = 0
+    w.flow[10:20, 90:94] = 20  # a real closure in district 7
+    d, events = play(w)
+    assert {tuple(a.sensors) for a in events} == {(90, 91, 92, 93)}
+    d.update(12)
+    assert d.failed == ["4"]
+
+
+def test_one_closure_that_begins_in_two_places_becomes_one_alert():
+    w = week(n=5)
+    w.road[:] = "I5-N"
+    w.lat[:] = [34.0, 34.02, 34.04, 34.06, 34.08]  # about 2.2 km apart
+    w.flow[5:25, [0, 1]] = 50
+    w.flow[8:25, [3, 4]] = 20
+    w.flow[12:25, 2] = 40  # the gap between them drops last
+    d, events = play(w)
+    kept = {a.id: a for a in events if not a.merged}
+    assert [(a.sensors, a.started, a.ended, a.percent) for a in kept.values()] == [
+        ([0, 1, 2, 3, 4], w.when(5), w.when(25), 10)
+    ]

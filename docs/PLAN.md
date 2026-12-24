@@ -47,7 +47,7 @@ Four containers: detector, PostgreSQL, API (FastAPI) and dashboard (React). On A
 1. One camera: detect, track, count. **Built 2026-12-23**
 2. Self-setup and several cameras at once. **Built 2026-12-23, tested at night only**
 3. Hourly totals in PostgreSQL and the API. **Built 2026-12-23.** Daylight check still to do.
-4. Map dashboard.
+4. Map dashboard and replay. **Built 2026-12-24.** Replay week: 14 to 20 October 2019.
 5. Approximate speed, then release: Docker, CI, Terraform tests, README, demo.
 
 ## Road sensor data and replay (user's idea, 2026-12-24)

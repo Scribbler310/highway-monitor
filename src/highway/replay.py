@@ -1,7 +1,7 @@
 """Plays a stored week of road sensor counts as if it were live, and flags places where traffic suddenly drops.
 
 A sensor can fail in the same way a road can, so one quiet sensor is never an alert: neighbours on the same
-road and direction must agree."""
+road and direction must agree. When much of a whole district drops at once, its data feed has failed, not its roads."""
 
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
@@ -22,13 +22,13 @@ class Week:
     start: datetime  # local time, as recorded
     flow: np.ndarray  # ticks x sensors, vehicles per 5 minutes; MISSING where the sensor gave nothing
     usual: np.ndarray  # same shape: median of earlier weeks at the same weekday and time
+    district: np.ndarray  # Caltrans district number of each sensor
 
     @classmethod
     def load(cls, path: Path) -> "Week":
-        z = np.load(path)
-        return cls(
-            z["ids"], z["lat"], z["lon"], z["road"], datetime.fromisoformat(str(z["start"])), z["flow"], z["usual"]
-        )
+        z = np.load(path, allow_pickle=False)
+        start = datetime.fromisoformat(str(z["start"]))
+        return cls(z["ids"], z["lat"], z["lon"], z["road"], start, z["flow"], z["usual"], z["district"])
 
     def __len__(self) -> int:
         return len(self.flow)
@@ -58,6 +58,7 @@ class Alert:
     sensors: list[int]  # positions in Week.ids
     percent: int  # lowest seen, compared with usual
     ended: datetime | None = None
+    merged: bool = False  # became part of an earlier alert
 
 
 @dataclass
@@ -67,15 +68,17 @@ class DropDetector:
     busy: int = 60  # ignore roads that are normally quiet at this time
     ticks: int = 3  # 15 minutes in a row
     near_km: float = 4.0
-    near: list[np.ndarray] | None = None  # pass to skip working it out again
+    # In the replay week one district reached 87% when its readings froze; otherwise the highest was 10%.
+    failed_share: float = 0.3
+    failed_min: int = 50  # sensors needed to judge a district
+    near: list[np.ndarray] = field(init=False)
+    failed: list[str] = field(default_factory=list)  # districts whose data is not to be trusted right now
     run: np.ndarray = field(init=False)
     open: dict[int, Alert] = field(default_factory=dict)
     made: int = 0
 
     def __post_init__(self):
         self.run = np.zeros(len(self.week.ids), np.int32)
-        if self.near is not None:
-            return
         w = self.week
         x, y = w.lon * 111 * np.cos(np.radians(w.lat)), w.lat * 111
         self.near = [np.empty(0, int)] * len(w.ids)
@@ -92,6 +95,14 @@ class DropDetector:
         u = w.usual[tick]
         # A reading of exactly zero on a busy road is far more often a dead sensor than an empty road.
         low = (pct < self.below) & (pct > 0) & (u != MISSING) & (u >= self.busy)
+        self.failed = []
+        for name in np.unique(w.district):
+            here = w.district == name
+            # Zeros count here: a failed feed can freeze sensors at zero as well as at their last value.
+            judged = here & (pct != 255) & (u >= self.busy)
+            if judged.sum() >= self.failed_min and (pct[judged] < self.below).sum() >= self.failed_share * judged.sum():
+                self.failed.append(str(name))
+                low &= ~here
         self.run = np.where(low, self.run + 1, 0)
         ready = self.run >= self.ticks
         changed = []
@@ -102,16 +113,19 @@ class DropDetector:
             else:
                 a.ended = w.when(tick)
                 changed.append(self.open.pop(a.id))
-        taken = {s for a in self.open.values() for s in a.sensors}
         for i in np.flatnonzero(ready):
-            if i in taken:
-                continue
             group = [int(i)] + [int(j) for j in self.near[i] if ready[j]]
             if len(group) < 2:
                 continue
-            old = next((a for a in self.open.values() if set(a.sensors) & set(group)), None)
-            if old:
-                old.sensors = sorted(set(old.sensors) | set(group))
+            touching = [a for a in self.open.values() if set(a.sensors) & set(group)]
+            if touching:
+                old = min(touching, key=lambda a: a.started)
+                old.sensors = sorted(set(group).union(*(a.sensors for a in touching)))
+                old.percent = min(a.percent for a in touching)
+                for a in touching:  # one closure that began in two places is still one closure
+                    if a is not old:
+                        a.merged = True
+                        del self.open[a.id]
             else:
                 self.made += 1
                 a = Alert(
@@ -125,12 +139,4 @@ class DropDetector:
                 )
                 self.open[a.id] = a
                 changed.append(a)
-            taken |= set(group)
         return changed
-
-    def jump(self, tick: int) -> None:
-        """Start at any moment with the right state, by quietly playing the hours before it."""
-        self.run[:] = 0
-        self.open.clear()
-        for t in range(max(0, tick - 24), tick):
-            self.update(t)

@@ -3,3 +3,7 @@
 !uv.lock
 !src
 **/__pycache__
+!web
+web/node_modules
+web/dist
+!deploy/nginx.conf

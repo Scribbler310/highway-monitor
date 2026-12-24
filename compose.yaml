@@ -25,7 +25,7 @@ services:
     mem_limit: 512m
   web:
     build: { context: ., dockerfile: deploy/Dockerfile.web }
-    ports: ["127.0.0.1:8090:80"]
+    ports: ["127.0.0.1:8090:8080"]
     extra_hosts: ["host.docker.internal:host-gateway"] # live pictures come from the detector on Windows
     depends_on: { api: { condition: service_healthy } }
     mem_limit: 128m

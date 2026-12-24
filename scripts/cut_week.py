@@ -40,6 +40,7 @@ with h5py.File(a.year_file) as h:
             start,
             pack(flow),
             pack(usual),
+            np.array([meta[i]["District"] for i in ids]),
         )
         d = DropDetector(w)
         events = [e for t in range(WEEK) for e in d.update(t)]
@@ -56,7 +57,6 @@ with h5py.File(a.year_file) as h:
 if len(a.monday) == 1:
     out = Path("data/replay/week.npz")
     out.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(
-        out, ids=w.ids, lat=w.lat, lon=w.lon, road=w.road, start=start.isoformat(), flow=w.flow, usual=w.usual
-    )
+    arrays = {k: getattr(w, k) for k in ("ids", "lat", "lon", "road", "district", "flow", "usual")}
+    np.savez_compressed(out, start=start.isoformat(), **arrays)
     print(out, round(out.stat().st_size / 1e6, 1), "MB")
