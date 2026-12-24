@@ -8,7 +8,10 @@ from fastapi import FastAPI, HTTPException, Query
 from psycopg.rows import dict_row
 from pydantic import BaseModel
 
+from highway.api.stream import router
+
 app = FastAPI(title="Highway monitor")
+app.include_router(router)
 FULL_ENOUGH = 0.5  # an hour counted for less than half its length is too thin to compare
 
 

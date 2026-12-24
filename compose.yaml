@@ -17,10 +17,17 @@ services:
     build: { context: ., dockerfile: deploy/Dockerfile.api }
     environment:
       DATABASE_URL: postgresql://highway:${DB_PASSWORD}@db:5432/highway
-    ports: ["127.0.0.1:8090:8000"]
+      REPLAY_FILE: /data/week.npz
+    volumes: ["./data/replay:/data:ro"]
     depends_on: { db: { condition: service_healthy } }
     read_only: true
     cap_drop: [ALL]
-    mem_limit: 256m
+    mem_limit: 512m
+  web:
+    build: { context: ., dockerfile: deploy/Dockerfile.web }
+    ports: ["127.0.0.1:8090:80"]
+    extra_hosts: ["host.docker.internal:host-gateway"] # live pictures come from the detector on Windows
+    depends_on: { api: { condition: service_healthy } }
+    mem_limit: 128m
 volumes:
   db:

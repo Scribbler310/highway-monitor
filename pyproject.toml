@@ -29,9 +29,9 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest==9.2.0", "ruff==0.17.8", "psycopg[binary]==3.3.11", "fastapi==0.168.3"]
+dev = ["pytest==9.2.0", "ruff==0.17.8", "psycopg[binary]==3.3.11", "fastapi==0.168.3", "h5py==3.16.0"]
 # The API image installs only this group: no torch, no OpenCV.
-api = ["psycopg[binary]==3.3.11", "fastapi==0.168.3", "uvicorn==0.58.0", "pydantic==2.14.4"]
+api = ["psycopg[binary]==3.3.11", "fastapi==0.168.3", "uvicorn==0.58.0", "websockets", "pydantic==2.14.4", "numpy==2.5.5"]
 
 [tool.uv]
 # AMD's index only for torch and its ROCm runtime packages
