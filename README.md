@@ -35,7 +35,7 @@ The detector alone reaches 279 frames/s in batches of 8. Not included: the camer
 
 `scripts/find_trends.py` reads vehicle counts for all of 2019. `scripts/find_jams.py` finds where jams regularly begin, using speeds from 325 Bay Area sensors, January to June 2017. A jam's start is a slow sensor with traffic at least 20 mph faster within 3 miles ahead.
 
-- **Weekend travel:** on I-80 in Nevada County, near Lake Tahoe, eastbound traffic is 66% above a normal weekday on Fridays, and westbound 65% above on Sundays. It peaked at 2.35 times normal eastbound on 30 August and 2.47 westbound on Labor Day. Five sensors each way.
+- **Weekend travel:** on I-80 in Nevada County, near Lake Tahoe, eastbound traffic is 63% above a normal weekday on Fridays, and westbound 62% above on Sundays. It peaked at 2.35 times normal eastbound on 30 August and 2.47 westbound on Labor Day. Five sensors each way.
 - **Jam starts:** on US 101 south in San Jose, a jam began at De La Cruz Blvd on 99% of 126 working days, usually from 2 PM. The region's transport agency lists the [same stretch](https://mtc.ca.gov/sites/default/files/top_10_congestion_locations-2017.pdf) among its ten most congested of 2017.
 
 Limits: counts show that traffic rose, not why. The speed data has no gaps at all, so missing readings were probably filled in before publication. A start is only as exact as the distance between sensors.
