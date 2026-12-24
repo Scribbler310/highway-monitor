@@ -40,7 +40,7 @@ Estimate the scale from the typical width of a car at each height in the picture
 
 ## Services
 
-Four containers: detector, PostgreSQL, API (FastAPI) and dashboard (React). On AWS: ECS with a GPU instance, RDS, ECS Fargate, and S3 with CloudFront. Cost here is $0; Terraform is checked with mock-provider tests, with no account. Describe it as "AWS-ready", never "deployed on AWS".
+Four containers: detector, PostgreSQL, API (FastAPI) and dashboard (React). A possible AWS version, not built: ECS with a GPU instance, RDS, ECS Fargate, and S3 with CloudFront.
 
 ## Steps
 

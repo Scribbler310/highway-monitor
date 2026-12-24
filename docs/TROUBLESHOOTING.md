@@ -18,5 +18,6 @@
 | T14 | The T13 rule first fired for only 25 minutes | Printing when it was active on the real week | Zeros were left out of the share | Count zeros; the test now includes sensors frozen at zero |
 | T15 | Joining the replay late gave a closure a wrong start time | Reading the code | Only the two hours before were replayed | The detector reads the whole week in order once, and all viewers share the result |
 | T16 | "Vehicles, last 5 min" was wrong | Looking at the screen: 3 million in 5 minutes | One vehicle passes many sensors | Show traffic compared with usual instead |
+| T17 | Dashboard build failed on GitHub but worked locally | The first CI run | The `*.ts` ignore rule for video segments also hid `web/src/api.ts` and `web/vite.config.ts` | Allow `.ts` under `web/` |
 
 Open: oncoming traffic is undercounted at night because of headlight glare. The San Francisco camera delivered video for only part of the test. One object was counted as a person on SR-4, probably wrongly. Some dark vehicles are missed at night, and one vehicle was counted "toward" on a one-way road.

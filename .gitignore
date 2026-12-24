@@ -4,6 +4,7 @@
 /runs/
 *.mp4
 *.ts
+!/web/**/*.ts
 *.safetensors
 *.onnx
 .venv/
