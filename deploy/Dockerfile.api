@@ -1,0 +1,10 @@
+FROM python:3.12.16-slim-trixie
+WORKDIR /app
+RUN pip install --no-cache-dir uv==0.14.0 && useradd --no-create-home app
+COPY pyproject.toml uv.lock ./
+RUN uv export --frozen --only-group api --no-emit-project -o req.txt -q && uv pip install --system --no-cache -r req.txt && pip uninstall -qy uv
+COPY src/highway/__init__.py highway/__init__.py
+COPY src/highway/api highway/api
+USER app
+HEALTHCHECK --interval=10s --timeout=4s CMD ["python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health')"]
+CMD ["uvicorn", "highway.api.main:app", "--host", "0.0.0.0", "--port", "8000"]

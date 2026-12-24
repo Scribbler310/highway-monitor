@@ -15,6 +15,7 @@ class Session:
         self.names, self.rate, self.learn_seconds, self.give_up = names, rate, learn_seconds, give_up
         self.totals: Counter = Counter()
         self.events: list[tuple[float, str]] = []
+        self.new_hits: list[tuple[str, str]] = []  # counted by the latest update
         self.guard = ViewGuard()
         self.relearn(0.0, "started")
 
@@ -44,6 +45,7 @@ class Session:
         self.state = "counting"
 
     def update(self, image: np.ndarray, t: float, d: sv.Detections) -> sv.Detections:
+        self.new_hits = []
         h, w = image.shape[:2]
         if self.since is None:
             self.since = t
@@ -62,6 +64,7 @@ class Session:
                 hit = self.counter.update(int(tid), x, y, self.names[int(k)])
                 if hit:
                     self.totals[hit] += 1
+                    self.new_hits.append(hit)
             else:
                 self.learner.add(int(tid), x, y, (b[2] - b[0]) / w)
         if self.layout is None and t >= max(self.since + self.learn_seconds, self.next_try):
