@@ -12,3 +12,5 @@ __pycache__/
 .ruff_cache/
 *.log
 .env
+node_modules/
+/web/dist/

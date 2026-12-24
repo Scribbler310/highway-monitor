@@ -14,7 +14,7 @@ Shows what kind of traffic passes each camera, and when: cars, trucks, buses and
 | Camera drops | Reconnects, waiting longer each time |
 | Camera is turned | Notices the new view and learns again |
 | Not enough evidence | Reports "not sure" instead of a count |
-| Check accuracy | Compares with nearby Caltrans road sensors (PeMS, free account) |
+| Check accuracy | Compares with nearby Caltrans road sensors (PeMS open files) |
 
 No number plates, no faces, no identification. Frames are processed in memory; only totals are stored.
 
@@ -46,9 +46,19 @@ Four containers: detector, PostgreSQL, API (FastAPI) and dashboard (React). On A
 
 1. One camera: detect, track, count. **Built 2026-12-23**
 2. Self-setup and several cameras at once. **Built 2026-12-23, tested at night only**
-3. Daylight check, then hourly totals in PostgreSQL.
+3. Hourly totals in PostgreSQL and the API. **Built 2026-12-23.** Daylight check still to do.
 4. Map dashboard.
 5. Approximate speed, then release: Docker, CI, Terraform tests, README, demo.
+
+## Road sensor data and replay (user's idea, 2026-12-24)
+
+Caltrans' road sensors (PeMS) publish 5-minute counts and speeds as open files, no account needed. Checked 2026-12-24:
+
+- Files arrived almost 4 hours late, and only 2 to 5 recent ones per district are kept (2.6 MB in total).
+- Their station location file is empty. LargeST (CC BY-NC 4.0) lists the location of 8,600 sensors under the same IDs, which covers 8,058 of the 19,909 stations in tonight's files. All five cameras have a reporting sensor within 0.03 to 0.84 km.
+- LargeST also has 5-minute counts (no speeds) for 2017 to 2021, one 7.2 GB file per year.
+
+Use: replay a past period as if it were live, with an adjustable clock, so the dashboard, slowdown alerts and load tests work without waiting for real traffic. The screen must always say "replay" and show the original date. The same sensors check the camera counts automatically. Data is never committed.
 
 ## Later idea: traffic disruption (from the pothole question)
 

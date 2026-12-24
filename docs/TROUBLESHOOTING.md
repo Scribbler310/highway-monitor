@@ -11,5 +11,7 @@
 | T7 | Choosing cameras took over a minute and the run hit its time limit | Timed each stage | Dead cameras were retried until an 8 s timeout; working ones answer in 2.4 s | Check the address first and wait 5 s at most; the choice is saved for later runs |
 | T8 | Counting line at the very bottom of one picture | Looking at result pictures | The search went to 95% of the height, where vehicles are half out of view | Search only 15% to 85% |
 | T9 | One chosen camera processed 3.7 frames/s | Run report | Its video looked too slow to track; not measured further | Cameras under 9 frames/s are no longer chosen |
+| T10 | San Francisco counted for only 8 s of a 72 s run | Coverage column, then event log | The stream was still connecting; it streams without gaps on its own | None needed: the time is recorded as not covered. Per-camera events are now logged |
+| T11 | PeMS station file is 0 bytes | Downloading it | Empty on Caltrans' server since 2026-12-23 04:02 | Sensor locations from LargeST, matched by station ID |
 
 Open: oncoming traffic is undercounted at night because of headlight glare. The San Francisco camera delivered video for only part of the test. One object was counted as a person on SR-4, probably wrongly. Some dark vehicles are missed at night, and one vehicle was counted "toward" on a one-way road.
