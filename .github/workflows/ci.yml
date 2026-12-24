@@ -1,0 +1,48 @@
+# Lint, tests (with a real database), dashboard build and container builds. No GPU, camera or sensor data needed.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:18-alpine
+        env: { POSTGRES_USER: highway, POSTGRES_DB: highway, POSTGRES_PASSWORD: ci-only }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U highway" --health-interval 3s --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgresql://highway:ci-only@127.0.0.1:5432/highway
+      DATABASE_URL: postgresql://highway:ci-only@127.0.0.1:5432/highway
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12" }
+      - name: Install (locked; CPU torch on Linux)
+        run: |
+          pip install uv==0.14.0
+          uv sync --frozen --group dev
+      - run: uv run ruff check . && uv run ruff format --check .
+      - run: uv run pytest -q
+
+  containers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start the stack
+        run: |
+          bash scripts/make-env.sh
+          mkdir -p data/replay
+          docker compose up -d --build --wait
+      - name: Dashboard and API answer
+        run: |
+          curl -sf http://127.0.0.1:8090/ | grep -q "Highway monitor"
+          curl -sf http://127.0.0.1:8090/api/health | grep -q ok
+      - if: failure()
+        run: docker compose logs

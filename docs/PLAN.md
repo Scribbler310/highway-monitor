@@ -1,6 +1,6 @@
 # Highway monitor: plan
 
-Status: steps 1 and 2 built 2026-12-23, awaiting a daylight check. Simplified the same day.
+Status: stopped 2026-12-24 after step 4, by choice. Fixed public cameras limit the angle, resolution and testing. Step 5 was not started.
 
 ## What it does
 
@@ -48,7 +48,7 @@ Four containers: detector, PostgreSQL, API (FastAPI) and dashboard (React). On A
 2. Self-setup and several cameras at once. **Built 2026-12-23, tested at night only**
 3. Hourly totals in PostgreSQL and the API. **Built 2026-12-23.** Daylight check still to do.
 4. Map dashboard and replay. **Built 2026-12-24.** Replay week: 14 to 20 October 2019.
-5. Approximate speed, then release: Docker, CI, Terraform tests, README, demo.
+5. Approximate speed, AWS Terraform tests. **Not built.** Docker, CI and README are done.
 
 ## Road sensor data and replay (user's idea, 2026-12-24)
 

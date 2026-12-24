@@ -4,7 +4,7 @@ Reads live California highway cameras and detects, tracks and counts vehicles in
 
 **Stack:** PyTorch (ROCm), D-FINE, ByteTrack, FastAPI, WebSockets, PostgreSQL, React, TypeScript, Leaflet, nginx, Docker Compose.
 
-**Status:** counts on five cameras at once with no manual setup. Tested at night on 2026-12-23; count accuracy has not been checked yet. Hourly totals, the dashboard and the replay are built and run locally. Next: a daylight accuracy check, then approximate speed. See [docs/PLAN.md](docs/PLAN.md).
+**Status:** complete as a working prototype, December 2026. The cameras were tested live, at night only, and their counts were never compared with a manual count. Speed estimation, planned at first, was not built. Runs locally at no cost.
 
 ## What works
 
@@ -64,3 +64,5 @@ export PYTHONPATH=src
 ```
 
 Video source: Caltrans CCTV feed. Sensor counts: Caltrans PeMS, prepared by [LargeST](https://github.com/liuxu77/LargeST) (CC BY-NC 4.0, non-commercial; not included here). Speeds: [PEMS-BAY](https://zenodo.org/records/5146275) (CC BY 4.0). Map: OpenStreetMap contributors. Model: [D-FINE small](https://huggingface.co/ustc-community/dfine-small-coco), Apache 2.0.
+
+Code: MIT license. No camera footage or sensor data is included.
