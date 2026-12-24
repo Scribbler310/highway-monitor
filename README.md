@@ -31,6 +31,15 @@ This is one event. How many of the week's other 426 drops match a real cause has
 
 The detector alone reaches 279 frames/s in batches of 8. Not included: the camera feed's own delay, which is several seconds.
 
+### Trends in older data
+
+`scripts/find_trends.py` reads vehicle counts for all of 2019. `scripts/find_jams.py` finds where jams regularly begin, using speeds from 325 Bay Area sensors, January to June 2017. A jam's start is a slow sensor with traffic at least 20 mph faster within 3 miles ahead.
+
+- **Weekend travel:** on I-80 in Nevada County, near Lake Tahoe, eastbound traffic is 66% above a normal weekday on Fridays, and westbound 65% above on Sundays. It peaked at 2.35 times normal eastbound on 30 August and 2.47 westbound on Labor Day. Five sensors each way.
+- **Jam starts:** on US 101 south in San Jose, a jam began at De La Cruz Blvd on 99% of 126 working days, usually from 2 PM. The region's transport agency lists the [same stretch](https://mtc.ca.gov/sites/default/files/top_10_congestion_locations-2017.pdf) among its ten most congested of 2017.
+
+Limits: counts show that traffic rose, not why. The speed data has no gaps at all, so missing readings were probably filled in before publication. A start is only as exact as the distance between sensors.
+
 ## Run
 
 The dashboard, API and database run in Docker; the detector runs on Windows to use the AMD GPU.
@@ -54,4 +63,4 @@ export PYTHONPATH=src
 .venv/Scripts/python -m pytest -q
 ```
 
-Video source: Caltrans CCTV feed. Sensor counts: Caltrans PeMS, prepared by [LargeST](https://github.com/liuxu77/LargeST) (CC BY-NC 4.0, non-commercial; not included here). Map: OpenStreetMap contributors. Model: [D-FINE small](https://huggingface.co/ustc-community/dfine-small-coco), Apache 2.0.
+Video source: Caltrans CCTV feed. Sensor counts: Caltrans PeMS, prepared by [LargeST](https://github.com/liuxu77/LargeST) (CC BY-NC 4.0, non-commercial; not included here). Speeds: [PEMS-BAY](https://zenodo.org/records/5146275) (CC BY 4.0). Map: OpenStreetMap contributors. Model: [D-FINE small](https://huggingface.co/ustc-community/dfine-small-coco), Apache 2.0.
